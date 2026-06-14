@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matemáticas de Halloween 🎃</title>
+    <style>
+        body {
+            background-color: #1a1a2e;
+            color: #e0e0e0;
+            font-family: 'Courier New', Courier, monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        .game-container {
+            background-color: #0f0f1a;
+            border: 4px solid #d35400; /* Naranja Halloween */
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 0 25px #d35400;
+            max-width: 400px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #d35400;
+            text-shadow: 2px 2px 5px #000;
+            margin-top: 0;
+            font-size: 2rem;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+            color: #9b59b6; /* Morado bruja */
+            font-weight: bold;
+        }
+
+        .operation-box {
+            background-color: #2c3e50;
+            font-size: 2.5rem;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border: 2px dashed #8e44ad;
+            letter-spacing: 2px;
+        }
+
+        input[type="number"] {
+            width: 80%;
+            padding: 10px;
+            font-size: 1.5rem;
+            border-radius: 5px;
+            border: 2px solid #d35400;
+            background-color: #111;
+            color: #fff;
+            text-align: center;
+            margin-bottom: 20px;
+            outline: none;
+        }
+
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        button {
+            background-color: #d35400;
+            color: #fff;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+            box-shadow: 0 4px #a04000;
+        }
+
+        button:hover {
+            background-color: #e67e22;
+        }
+
+        button:active {
+            box-shadow: 0 2px #a04000;
+            transform: translateY(2px);
+        }
+
+        .feedback {
+            margin-top: 20px;
+            font-size: 1.3rem;
+            height: 30px;
+            font-weight: bold;
+        }
+
+        .correct { color: #2ecc71; text-shadow: 0 0 5px #2ecc71; }
+        .incorrect { color: #e74c3c; text-shadow: 0 0 5px #e74c3c; }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <h1 id="title">🎃 MATES DE TERROR 👻</h1>
+        
+        <div class="stats">
+            <div>Puntos: <span id="score">0</span> 💀</div>
+            <div>Racha: <span id="streak">0</span> 🔥</div>
+        </div>
+
+        <div class="operation-box" id="operation">
+            ? + ?
+        </div>
+
+        <input type="number" id="answer" placeholder="Tu respuesta..." autocomplete="off">
+        <br>
+        <button id="submit-btn" onclick="checkAnswer()">Responder 🔮</button>
+
+        <div class="feedback" id="feedback"></div>
+    </div>
+
+    <script>
+        let score = 0;
+        let streak = 0;
+        let correctAnswer = 0;
+
+        const operations = ['+', '-', '*'];
+        const halloweenEmojis = ['🎃', '👻', '🦇', '🕷️', '🔮', '💀', '🧙‍♀️'];
+
+        function generateOperation() {
+            // Cambiar el emoji del título para darle dinamismo
+            const randomEmoji = halloweenEmojis[Math.floor(Math.random() * halloweenEmojis.length)];
+            document.getElementById('title').innerText = `${randomEmoji} MATES DE TERROR ${randomEmoji}`;
+
+            // Elegir operación aleatoria
+            const op = operations[Math.floor(Math.random() * operations.length)];
+            let num1, num2;
+
+            if (op === '+') {
+                num1 = Math.floor(Math.random() * 50) + 1;
+                num2 = Math.floor(Math.random() * 50) + 1;
+                correctAnswer = num1 + num2;
+            } else if (op === '-') {
+                num1 = Math.floor(Math.random() * 50) + 1;
+                // Evitar números negativos para mantenerlo simple, num1 siempre mayor
+                num2 = Math.floor(Math.random() * num1) + 1;
+                correctAnswer = num1 - num2;
+            } else if (op === '*') {
+                num1 = Math.floor(Math.random() * 10) + 1;
+                num2 = Math.floor(Math.random() * 10) + 1;
+                correctAnswer = num1 * num2;
+            }
+
+            // Mostrar la operación en pantalla
+            let opSymbol = op;
+            if (op === '*') opSymbol = '×'; // Cambiar el asterisco por el signo de multiplicar tradicional
+            
+            document.getElementById('operation').innerText = `${num1} ${opSymbol} ${num2}`;
+            document.getElementById('answer').value = '';
+            document.getElementById('answer').focus();
+        }
+
+        function checkAnswer() {
+            const userAnswer = parseInt(document.getElementById('answer').value);
+            const feedbackEl = document.getElementById('feedback');
+
+            if (isNaN(userAnswer)) {
+                feedbackEl.className = "feedback incorrect";
+                feedbackEl.innerText = "¡Escribe un número! 🕸️";
+                return;
+            }
+
+            if (userAnswer === correctAnswer) {
+                score += 10;
+                streak += 1;
+                feedbackEl.className = "feedback correct";
+                feedbackEl.innerText = "¡Correcto! +10 puntos 🍬";
+            } else {
+                streak = 0;
+                feedbackEl.className = "feedback incorrect";
+                feedbackEl.innerText = `¡Falso! Era ${correctAnswer} 💀`;
+            }
+
+            // Actualizar marcador
+            document.getElementById('score').innerText = score;
+            document.getElementById('streak').innerText = streak;
+
+            // Siguiente pregunta tras un breve retraso
+            setTimeout(generateOperation, 1500);
+        }
+
+        // Permitir presionar "Enter" para enviar la respuesta
+        document.getElementById('answer').addEventListener('keyup', function(event) {
+            if (event.key === 'Enter') {
+                checkAnswer();
+            }
+        });
+
+        // Iniciar el juego al cargar la página
+        window.onload = generateOperation;
+    </script>
+
+</body>
+</html>
